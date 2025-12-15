@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vehicle Loan Calculator</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121a2b;
+      --panel2: #0f1729;
+      --text: #e6eefc;
+      --muted: #a9b6d3;
+      --accent: #4aa3ff;
+      --danger: #ff5d5d;
+      --ok: #35d07f;
+      --border: rgba(255,255,255,0.09);
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(1000px 600px at 20% 0%, rgba(74,163,255,0.25), transparent 60%),
+                  radial-gradient(900px 650px at 80% 30%, rgba(53,208,127,0.18), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 24px 20px 8px;
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: 0.2px;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+    main {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 14px 20px 36px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card .title {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(0,0,0,0.16);
+    }
+    .card .title h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+    }
+    .card .content { padding: 14px 16px 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+    .field {
+      background: rgba(0,0,0,0.18);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 120ms ease;
+    }
+    .field:focus-within { border-color: rgba(74,163,255,0.65); }
+    .prefix, .suffix {
+      color: var(--muted);
+      font-size: 12px;
+      user-select: none;
+      white-space: nowrap;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--sans);
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      user-select: none;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(0,0,0,0.18);
+    }
+    .toggle input { accent-color: var(--accent); }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    button {
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.18);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    button.primary {
+      background: linear-gradient(180deg, rgba(74,163,255,0.35), rgba(74,163,255,0.15));
+      border-color: rgba(74,163,255,0.55);
+    }
+    button:hover { border-color: rgba(255,255,255,0.22); }
+    button:active { transform: translateY(1px); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 980px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: rgba(0,0,0,0.18);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 76px;
+    }
+    .kpi .label { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .kpi .value { font-size: 18px; font-weight: 750; letter-spacing: 0.2px; }
+    .kpi .sub { margin-top: 6px; color: var(--muted); font-size: 12px; font-family: var(--mono); }
+    .hr { height: 1px; background: var(--border); margin: 12px 0; }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .warn {
+      color: #ffd38a;
+      font-size: 12px;
+      line-height: 1.45;
+      border-left: 3px solid #ffd38a;
+      padding-left: 10px;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.18);
+    }
+    thead th {
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.22);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 13px;
+      font-family: var(--mono);
+      color: rgba(230,238,252,0.95);
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    .table-wrap {
+      max-height: 520px;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .error {
+      color: var(--danger);
+      font-size: 12.5px;
+      margin-top: 10px;
+      display: none;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(230,238,252,0.9);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.18);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Vehicle Loan Calculator</h1>
+    <p>Client-side calculator for monthly payment, total interest, amortization, and optional tax/fees/down/trade-in. Works on GitHub Pages (no backend).</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="title">
+        <h2>Inputs</h2>
+        <span class="pill" id="shareLinkPill" title="URL updates with your inputs for easy sharing">Shareable URL: enabled</span>
+      </div>
+      <div class="content">
+        <div class="grid">
+          <div>
+            <label>Vehicle price</label>
+            <div class="field"><span class="prefix">$</span><input id="price" type="text" inputmode="decimal" value="35000"></div>
+          </div>
+          <div>
+            <label>APR</label>
+            <div class="field"><input id="apr" type="text" inputmode="decimal" value="6.50"><span class="suffix">%</span></div>
+          </div>
+
+          <div>
+            <label>Term</label>
+            <div class="field"><input id="term" type="number" min="1" step="1" value="60"><span class="suffix">months</span></div>
+          </div>
+          <div>
+            <label>Down payment</label>
+            <div class="field"><span class="prefix">$</span><input id="down" type="text" inputmode="decimal" value="3000"></div>
+          </div>
+
+          <div>
+            <label>Trade-in value</label>
+            <div class="field"><span class="prefix">$</span><input id="trade" type="text" inputmode="decimal" value="0"></div>
+          </div>
+          <div>
+            <label>Trade-in lien payoff</label>
+            <div class="field"><span class="prefix">$</span><input id="tradePayoff" type="text" inputmode="decimal" value="0"></div>
+          </div>
+
+          <div>
+            <label>Sales tax rate</label>
+            <div class="field"><input id="taxRate" type="text" inputmode="decimal" value="9.25"><span class="suffix">%</span></div>
+          </div>
+          <div>
+            <label>Fees (doc/title/etc.)</label>
+            <div class="field"><span class="prefix">$</span><input id="fees" type="text" inputmode="decimal" value="700"></div>
+          </div>
+
+          <div>
+            <label>Extra monthly payment</label>
+            <div class="field"><span class="prefix">$</span><input id="extra" type="text" inputmode="decimal" value="0"></div>
+          </div>
+          <div>
+            <label>Balloon / residual (end)</label>
+            <div class="field"><span class="prefix">$</span><input id="balloon" type="text" inputmode="decimal" value="0"></div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <label class="toggle">
+            <input id="taxInLoan" type="checkbox" checked />
+            Include sales tax in loan (common)
+          </label>
+          <label class="toggle">
+            <input id="feesInLoan" type="checkbox" checked />
+            Include fees in loan
+          </label>
+          <label class="toggle">
+            <input id="roundCents" type="checkbox" checked />
+            Round payment to cents
+          </label>
+        </div>
+
+        <div class="btns">
+          <button class="primary" id="calcBtn">Calculate</button>
+          <button id="resetBtn">Reset</button>
+          <button id="csvBtn">Download amortization CSV</button>
+        </div>
+
+        <div class="error" id="errorBox"></div>
+
+        <div class="warn" id="taxNote">
+          Note: Tax handling varies by state and deal structure. This calculator assumes sales tax is computed on (price − trade-in value) when trade-in exists, which is common in many states, but not universal.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="title">
+        <h2>Results</h2>
+        <span class="pill" id="lastCalc">Not calculated</span>
+      </div>
+      <div class="content">
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">Monthly payment</div>
+            <div class="value" id="kpiPayment">$0.00</div>
+            <div class="sub" id="kpiPaymentSub">Base (no extra)</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Amount financed</div>
+            <div class="value" id="kpiFinanced">$0.00</div>
+            <div class="sub" id="kpiFinancedSub">Principal at start</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Total interest</div>
+            <div class="value" id="kpiInterest">$0.00</div>
+            <div class="sub" id="kpiInterestSub">Over payoff</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Total cost</div>
+            <div class="value" id="kpiTotal">$0.00</div>
+            <div class="sub" id="kpiTotalSub">Payments + down/trade</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="grid">
+          <div class="card" style="box-shadow:none">
+            <div class="title"><h2>Deal breakdown</h2></div>
+            <div class="content">
+              <div class="note" id="breakdown"></div>
+            </div>
+          </div>
+
+          <div class="card" style="box-shadow:none">
+            <div class="title"><h2>Payoff summary</h2></div>
+            <div class="content">
+              <div class="note" id="summary"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="title" style="border:0; background:transparent; padding:0 0 10px;">
+          <h2>Amortization schedule</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Payment</th>
+                <th>Interest</th>
+                <th>Principal</th>
+                <th>Extra</th>
+                <th>Balance</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="6" style="padding:12px 10px; color: rgba(230,238,252,0.8); font-family: var(--sans);">Run a calculation to see the schedule.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note" style="margin-top:10px;">
+          Tip: Your inputs are stored in the URL querystring so you can bookmark/share specific scenarios.
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function parseMoney(v) {
+    if (v == null) return 0;
+    const cleaned = String(v).replace(/[^0-9.-]/g, "");
+    const n = Number(cleaned);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function parsePercent(v) {
+    const n = parseMoney(v);
+    return n;
+  }
+
+  function fmtMoney(n) {
+    if (!Number.isFinite(n)) n = 0;
+    return n.toLocaleString(undefined, { style: "currency", currency: "USD" });
+  }
+
+  function fmtNum(n, digits=2) {
+    if (!Number.isFinite(n)) n = 0;
+    return n.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function clamp(n, min, max) {
+    return Math.min(Math.max(n, min), max);
+  }
+
+  function nowStamp() {
+    const d = new Date();
+    return d.toLocaleString();
+  }
+
+  function paymentFor(PV, aprPct, nMonths, FV=0) {
+    const r = (aprPct / 100) / 12;
+    if (nMonths <= 0) return 0;
+    if (Math.abs(r) < 1e-12) {
+      return (PV - FV) / nMonths;
+    }
+    const denom = 1 - Math.pow(1 + r, -nMonths);
+    const adj = PV - (FV / Math.pow(1 + r, nMonths));
+    return (r * adj) / denom;
+  }
+
+  function buildSchedule({ PV, aprPct, nMonths, extra=0, balloon=0, roundCents=true }) {
+    const r = (aprPct / 100) / 12;
+    const basePmtRaw = paymentFor(PV, aprPct, nMonths, balloon);
+    const basePmt = roundCents ? Math.round(basePmtRaw * 100) / 100 : basePmtRaw;
+
+    let bal = PV;
+    let totalInterest = 0;
+    let totalPaid = 0;
+
+    const rows = [];
+
+    for (let i = 1; i <= nMonths; i++) {
+      const interest = Math.abs(r) < 1e-12 ? 0 : bal * r;
+      let principal = basePmt - interest;
+
+      let extraPay = extra;
+      principal = Math.max(0, principal);
+
+      if (balloon > 0 && i < nMonths) {
+        const minBalanceAllowed = balloon / Math.pow(1 + r, (nMonths - i));
+        const maxPrincipalThisMonth = Math.max(0, bal - minBalanceAllowed);
+        const maxExtra = Math.max(0, maxPrincipalThisMonth - principal);
+        extraPay = clamp(extraPay, 0, maxExtra);
+      }
+
+      let totalPrincipal = principal + extraPay;
+
+      if (i === nMonths) {
+        const neededPrincipal = Math.max(0, bal - balloon);
+        totalPrincipal = Math.min(totalPrincipal, neededPrincipal);
+      } else {
+        totalPrincipal = Math.min(totalPrincipal, bal);
+      }
+
+      const newBal = bal - totalPrincipal;
+
+      const actualPayment = interest + totalPrincipal;
+      totalInterest += interest;
+      totalPaid += actualPayment;
+
+      rows.push({
+        month: i,
+        payment: actualPayment,
+        interest,
+        principal: totalPrincipal - extraPay,
+        extra: extraPay,
+        balance: newBal
+      });
+
+      bal = newBal;
+
+      if (bal <= 0.00001 && balloon === 0) {
+        break;
+      }
+    }
+
+    return {
+      basePayment: basePmt,
+      basePaymentRaw: basePmtRaw,
+      totalInterest,
+      totalPaid,
+      monthsUsed: rows.length,
+      endingBalance: bal,
+      rows
+    };
+  }
+
+  function computeDeal() {
+    const price = parseMoney($("price").value);
+    const apr = parsePercent($("apr").value);
+    const term = parseInt($("term").value, 10);
+
+    const down = parseMoney($("down").value);
+    const trade = parseMoney($("trade").value);
+    const tradePayoff = parseMoney($("tradePayoff").value);
+
+    const taxRate = parsePercent($("taxRate").value);
+    const fees = parseMoney($("fees").value);
+
+    const extra = parseMoney($("extra").value);
+    const balloon = parseMoney($("balloon").value);
+
+    const taxInLoan = $("taxInLoan").checked;
+    const feesInLoan = $("feesInLoan").checked;
+    const roundCents = $("roundCents").checked;
+
+    const errors = [];
+    if (price < 0) errors.push("Vehicle price cannot be negative.");
+    if (apr < 0 || apr > 100) errors.push("APR should be between 0 and 100.");
+    if (!Number.isFinite(term) || term <= 0 || term > 1200) errors.push("Term must be a positive number of months.");
+    if (down < 0) errors.push("Down payment cannot be negative.");
+    if (trade < 0) errors.push("Trade-in value cannot be negative.");
+    if (tradePayoff < 0) errors.push("Trade-in payoff cannot be negative.");
+    if (taxRate < 0 || taxRate > 25) errors.push("Sales tax rate looks unusual; enter a value between 0 and 25 if applicable.");
+    if (fees < 0) errors.push("Fees cannot be negative.");
+    if (extra < 0) errors.push("Extra monthly payment cannot be negative.");
+    if (balloon < 0) errors.push("Balloon/residual cannot be negative.");
+
+    const tradeEquity = trade - tradePayoff;
+    const taxableBase = Math.max(0, price - Math.max(0, trade));
+    const salesTax = taxableBase * (taxRate / 100);
+
+    const taxPaidUpFront = taxInLoan ? 0 : salesTax;
+    const feesPaidUpFront = feesInLoan ? 0 : fees;
+    const dueAtSigning = Math.max(0, down + taxPaidUpFront + feesPaidUpFront);
+
+    let financed = price + (taxInLoan ? salesTax : 0) + (feesInLoan ? fees : 0);
+    financed -= down;
+    financed -= tradeEquity;
+    financed = Math.max(0, financed);
+
+    const schedule = buildSchedule({
+      PV: financed,
+      aprPct: apr,
+      nMonths: term,
+      extra,
+      balloon,
+      roundCents
+    });
+
+    const balloonDue = schedule.endingBalance > 0 ? schedule.endingBalance : 0;
+    const totalOutOfPocket = dueAtSigning + schedule.totalPaid + balloonDue;
+
+    return {
+      inputs: { price, apr, term, down, trade, tradePayoff, taxRate, fees, extra, balloon, taxInLoan, feesInLoan, roundCents },
+      derived: { tradeEquity, taxableBase, salesTax, dueAtSigning, financed, balloonDue, totalOutOfPocket },
+      schedule,
+      errors
+    };
+  }
+
+  function showError(msgs) {
+    const box = $("errorBox");
+    if (!msgs || msgs.length === 0) {
+      box.style.display = "none";
+      box.textContent = "";
+      return;
+    }
+    box.style.display = "block";
+    box.textContent = msgs.join(" ");
+  }
+
+  function render(deal) {
+    const { inputs, derived, schedule } = deal;
+
+    $("lastCalc").textContent = "Last calculated: " + nowStamp();
+
+    $("kpiPayment").textContent = fmtMoney(schedule.basePayment);
+    $("kpiPaymentSub").textContent = inputs.extra > 0 ? `+ extra ${fmtMoney(inputs.extra)}/mo` : "Base (no extra)";
+
+    $("kpiFinanced").textContent = fmtMoney(derived.financed);
+    $("kpiInterest").textContent = fmtMoney(schedule.totalInterest);
+
+    $("kpiTotal").textContent = fmtMoney(derived.totalOutOfPocket);
+    const payoffText = inputs.balloon > 0 ? `includes balloon ~${fmtMoney(derived.balloonDue)}` : "no balloon";
+    $("kpiTotalSub").textContent = `${schedule.monthsUsed} payments; ${payoffText}`;
+
+    const breakdownLines = [];
+    breakdownLines.push(`<b>Vehicle price:</b> ${fmtMoney(inputs.price)}`);
+    breakdownLines.push(`<b>Trade-in:</b> ${fmtMoney(inputs.trade)} &nbsp; <span style="color:rgba(230,238,252,0.8)">(payoff ${fmtMoney(inputs.tradePayoff)}; equity ${fmtMoney(derived.tradeEquity)})</span>`);
+    breakdownLines.push(`<b>Down payment:</b> ${fmtMoney(inputs.down)}`);
+    breakdownLines.push(`<b>Taxable base (assumption):</b> ${fmtMoney(derived.taxableBase)} &nbsp; <span style="color:rgba(230,238,252,0.8)">(${fmtNum(inputs.taxRate)}%)</span>`);
+    breakdownLines.push(`<b>Sales tax:</b> ${fmtMoney(derived.salesTax)} &nbsp; <span style="color:rgba(230,238,252,0.8)">(${inputs.taxInLoan ? "financed" : "paid up front"})</span>`);
+    breakdownLines.push(`<b>Fees:</b> ${fmtMoney(inputs.fees)} &nbsp; <span style="color:rgba(230,238,252,0.8)">(${inputs.feesInLoan ? "financed" : "paid up front"})</span>`);
+    breakdownLines.push(`<b>Due at signing (simplified):</b> ${fmtMoney(derived.dueAtSigning)}`);
+    breakdownLines.push(`<b>Amount financed:</b> ${fmtMoney(derived.financed)}`);
+
+    $("breakdown").innerHTML = breakdownLines.join("<br/>");
+
+    const summaryLines = [];
+    summaryLines.push(`<b>APR:</b> ${fmtNum(inputs.apr)}%`);
+    summaryLines.push(`<b>Term:</b> ${inputs.term} months`);
+    summaryLines.push(`<b>Base monthly payment:</b> ${fmtMoney(schedule.basePayment)}`);
+    if (inputs.extra > 0) summaryLines.push(`<b>Extra monthly:</b> ${fmtMoney(inputs.extra)} (may shorten term if balloon = $0)`);
+    if (inputs.balloon > 0) summaryLines.push(`<b>Balloon/residual at end:</b> ${fmtMoney(inputs.balloon)} (approx.)`);
+    summaryLines.push(`<b>Total interest:</b> ${fmtMoney(schedule.totalInterest)}`);
+    summaryLines.push(`<b>Total of monthly payments:</b> ${fmtMoney(schedule.totalPaid)}`);
+    if (derived.balloonDue > 0) summaryLines.push(`<b>Balloon due at end:</b> ${fmtMoney(derived.balloonDue)}`);
+    summaryLines.push(`<b>Total out-of-pocket (payments + due at signing + balloon):</b> ${fmtMoney(derived.totalOutOfPocket)}`);
+
+    $("summary").innerHTML = summaryLines.join("<br/>");
+
+    const tb = $("tableBody");
+    tb.innerHTML = "";
+    for (const r of schedule.rows) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${r.month}</td>
+        <td>${fmtMoney(r.payment)}</td>
+        <td>${fmtMoney(r.interest)}</td>
+        <td>${fmtMoney(r.principal)}</td>
+        <td>${fmtMoney(r.extra)}</td>
+        <td>${fmtMoney(r.balance)}</td>
+      `;
+      tb.appendChild(tr);
+    }
+
+    syncUrlFromInputs();
+  }
+
+  const paramMap = [
+    ["price","p"], ["apr","apr"], ["term","t"], ["down","d"], ["trade","tr"], ["tradePayoff","tp"],
+    ["taxRate","tax"], ["fees","f"], ["extra","x"], ["balloon","b"],
+    ["taxInLoan","til"], ["feesInLoan","fil"], ["roundCents","rc"]
+  ];
+
+  function syncInputsFromUrl() {
+    const url = new URL(window.location.href);
+    const sp = url.searchParams;
+
+    for (const [id, key] of paramMap) {
+      const el = $(id);
+      if (!el) continue;
+
+      if (el.type === "checkbox") {
+        if (sp.has(key)) el.checked = sp.get(key) === "1";
+      } else {
+        if (sp.has(key)) el.value = sp.get(key);
+      }
+    }
+  }
+
+  function syncUrlFromInputs() {
+    const url = new URL(window.location.href);
+    const sp = url.searchParams;
+
+    for (const [id, key] of paramMap) {
+      const el = $(id);
+      if (!el) continue;
+
+      if (el.type === "checkbox") {
+        sp.set(key, el.checked ? "1" : "0");
+      } else {
+        sp.set(key, el.value ?? "");
+      }
+    }
+
+    const newUrl = url.pathname + "?" + sp.toString() + url.hash;
+    history.replaceState(null, "", newUrl);
+  }
+
+  let lastDeal = null;
+
+  function downloadCSV() {
+    if (!lastDeal) return;
+
+    const rows = [["Month","Payment","Interest","Principal","Extra","Balance"]];
+    for (const r of lastDeal.schedule.rows) {
+      rows.push([
+        r.month,
+        r.payment.toFixed(2),
+        r.interest.toFixed(2),
+        r.principal.toFixed(2),
+        r.extra.toFixed(2),
+        r.balance.toFixed(2)
+      ]);
+    }
+
+    const csv = rows.map(r => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "vehicle-loan-amortization.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function calculateAndRender() {
+    const deal = computeDeal();
+    showError(deal.errors);
+
+    const criticalBad = deal.errors.some(e => e.includes("Term must"));
+    if (criticalBad) return;
+
+    lastDeal = deal;
+    render(deal);
+  }
+
+  function resetDefaults() {
+    $("price").value = "35000";
+    $("apr").value = "6.50";
+    $("term").value = "60";
+    $("down").value = "3000";
+    $("trade").value = "0";
+    $("tradePayoff").value = "0";
+    $("taxRate").value = "9.25";
+    $("fees").value = "700";
+    $("extra").value = "0";
+    $("balloon").value = "0";
+    $("taxInLoan").checked = true;
+    $("feesInLoan").checked = true;
+    $("roundCents").checked = true;
+
+    syncUrlFromInputs();
+    showError([]);
+    $("tableBody").innerHTML = `<tr><td colspan="6" style="padding:12px 10px; color: rgba(230,238,252,0.8); font-family: var(--sans);">Run a calculation to see the schedule.</td></tr>`;
+    $("lastCalc").textContent = "Not calculated";
+    $("kpiPayment").textContent = "$0.00";
+    $("kpiFinanced").textContent = "$0.00";
+    $("kpiInterest").textContent = "$0.00";
+    $("kpiTotal").textContent = "$0.00";
+    $("breakdown").textContent = "";
+    $("summary").textContent = "";
+    lastDeal = null;
+  }
+
+  function attachUrlSync() {
+    for (const [id] of paramMap) {
+      const el = $(id);
+      if (!el) continue;
+      const ev = (el.type === "checkbox") ? "change" : "input";
+      el.addEventListener(ev, () => syncUrlFromInputs());
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") calculateAndRender();
+      });
+    }
+  }
+
+  syncInputsFromUrl();
+  attachUrlSync();
+
+  $("calcBtn").addEventListener("click", calculateAndRender);
+  $("resetBtn").addEventListener("click", resetDefaults);
+  $("csvBtn").addEventListener("click", downloadCSV);
+
+  if (window.location.search.length > 1) {
+    calculateAndRender();
+  }
+</script>
+</body>
+</html>
